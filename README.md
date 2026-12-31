@@ -36,7 +36,7 @@ Wait for `✓ Ready`, then open **http://localhost:3000** in your browser. The d
 | `src/components/map/engine.js` | The 3D constellation + geography map (plain SVG/DOM, no 3D library) |
 | `src/components/Player.tsx` | YouTube / audio player with chapter jumps and a synced, searchable transcript |
 | `src/lib/content.ts` | One cached query that loads all content (Sanity, or the sample content) |
-| `src/sanity/schemaTypes/` | Content model: Conversation, Person, Theme, Field Note, Site settings |
+| `src/sanity/schemaTypes/` | Content model: Conversation, Person, Theme, Site settings |
 | `seed/dialoguers.ndjson` | Sample content ready to import into Sanity (`npm run seed:build` regenerates it) |
 
 ## Content model (what Kris edits in /studio)
@@ -45,7 +45,7 @@ Wait for `✓ Ready`, then open **http://localhost:3000** in your browser. The d
 - **Conversation** — title, date, format, guests, themes, tags, questions explored; **YouTube video ID** and/or audio URL; chapters and transcript (times like `12:30`; leave speaker empty for the host).
 - **Person** — name, role, field, city, region, **map location**, themes (the **first theme decides which topic cloud** they sit in), **manual connections** to other people (drawn on the map as solid lines, in addition to dotted shared-theme lines), bio, photo (only with a signed release).
 - **Theme** — name, short name, tagline, blurb, three colours, subtopics, pull quote, and **order** (position on the map ring).
-- **Field Note** — the essay layout: at a glance, nutrition guide, big picture, insights, takeaway, closing section, related conversations.
+- **Field Notes** are written on Kris's Substack, not in Studio (`src/lib/substack.ts`). About once an hour the site reads her RSS feed, saves any new or changed post to Sanity as a read-only **Field Note (from Substack)**, and shows the saved copies. Saving matters because the feed only holds the newest ~20 posts. A daily Vercel cron (`/api/sync-substack`, see `vercel.json`) runs the same save in case nobody visits. Free posts show in full; paid posts show Substack's preview. Each page points search engines to the Substack post as the original. Needs `SANITY_API_WRITE_TOKEN` and `CRON_SECRET`; without a token, Field Notes read the feed directly.
 
 ---
 
@@ -83,7 +83,7 @@ Wait for `✓ Ready`, then open **http://localhost:3000** in your browser. The d
 In Sanity → **API → Webhooks → Create**:
 - URL: `https://<your-domain>/api/revalidate`
 - Trigger on: Create, Update, Delete
-- Filter: `_type in ["conversation","person","theme","fieldNote","siteSettings"]`
+- Filter: `_type in ["conversation","person","theme","siteSettings","substackPost"]`
 - HTTP method: POST, Secret: the same `SANITY_REVALIDATE_SECRET`
 
 Without the webhook, changes still appear within a few hours (the cache refreshes on its own).
@@ -105,7 +105,7 @@ Without the webhook, changes still appear within a few hours (the cache refreshe
 
 ## Not done yet
 
-- **Newsletter:** forms are placeholders; connect a provider (Buttondown, Beehiiv, Substack) in `src/components/Newsletter.tsx` and `NewsletterBox.tsx`.
+- **Newsletter:** Subscribe forms send the email to Kris's Substack (`/subscribe`), which confirms it in a new tab. The publication address is set in `src/lib/substack-config.ts` or with `NEXT_PUBLIC_SUBSTACK_URL`.
 - **Analytics:** e.g. Vercel Web Analytics (one toggle in Vercel).
 - **Social images:** per-conversation preview images for links shared on social.
 - **Copy:** About page text and the host name (from the mockups) are placeholders; the host fields are in Site settings.

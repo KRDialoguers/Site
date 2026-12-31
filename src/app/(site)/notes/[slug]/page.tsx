@@ -2,55 +2,70 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getContent } from '@/lib/content';
-import { fmtDate, indexes, names, thumbVars } from '@/lib/util';
+import { getNotes } from '@/lib/substack';
+import { fmtDate } from '@/lib/util';
 import { Av, NoteArt } from '@/lib/ui';
 import * as I from '@/lib/icons';
 import NewsletterBox from '@/components/NewsletterBox';
 
 type Params = { params: Promise<{ slug: string }> };
-export async function generateStaticParams() { return (await getContent()).notes.map((n) => ({ slug: n.id })); }
-export async function generateMetadata({ params }: Params): Promise<Metadata> {
-  const { slug } = await params; const n = (await getContent()).notes.find((x) => x.id === slug);
-  return n ? { title: `${n.title} ${n.subtitle ?? ''}`.trim(), description: n.dek } : {};
+
+// Posts published after a deploy still work: unknown slugs are rendered on first visit.
+// (Cache Components needs at least one param at build time, hence the placeholder if the feed is empty.)
+export async function generateStaticParams() {
+  const notes = await getNotes();
+  return notes.length ? notes.map((n) => ({ slug: n.id })) : [{ slug: '_' }];
 }
 
-const GLANCE_ICONS = [I.Idea, I.Why, I.Bolt];
-const LEVELS = ['Light', 'Easy', 'Moderate', 'Dense', 'Deep'];
+export async function generateMetadata({ params }: Params): Promise<Metadata> {
+  const { slug } = await params;
+  const n = (await getNotes()).find((x) => x.id === slug);
+  if (!n) return {};
+  return {
+    title: n.title,
+    description: n.subtitle ?? undefined,
+    // The Substack post is the original; tell search engines so the two copies don't compete.
+    alternates: { canonical: n.url },
+    openGraph: { type: 'article', title: n.title, description: n.subtitle ?? undefined, images: n.image ? [n.image] : undefined },
+  };
+}
 
 export default async function NotePage({ params }: Params) {
   const { slug } = await params;
-  const content = await getContent();
-  const { P, T, C } = indexes(content);
-  const n = content.notes.find((x) => x.id === slug);
+  const [notes, content] = await Promise.all([getNotes(), getContent()]);
+  const n = notes.find((x) => x.id === slug);
   if (!n) notFound();
   const host = content.settings.host;
-  const k = Math.min(5, Math.max(1, n.nutrition?.complexity || 1));
+  const T = Object.fromEntries(content.themes.map((t) => [t.id, t]));
+  const more = notes.filter((x) => x.id !== n.id).slice(0, 4);
+  // Most posts open with their cover image; only show it separately when the body doesn't.
+  const bodyHasImage = /<img\s/.test(n.html.slice(0, 1500));
+  // Without a subtitle, Substack repeats the opening sentence as the description; don't show it twice.
+  const plain = (h: string) => h.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
+  const firstPara = plain(n.html.match(/<p[^>]*>([\s\S]*?)<\/p>/)?.[1] ?? '');
+  const showDek = !!n.subtitle && !firstPara.startsWith(plain(n.subtitle));
   return (
     <div className="wrap">
       <div className="essay">
         <article>
-          <div className="ekicker"><b>Dialoguers / Field Notes</b><span>{n.kicker}</span></div>
-          <h1>{n.title}{n.subtitle && <span>{n.subtitle}</span>}</h1>
-          <p className="dek">{n.dek}</p>
+          <div className="ekicker"><b>Dialoguers / Field Notes</b><span>{fmtDate(n.date)}</span></div>
+          <h1>{n.title}</h1>
+          {showDek && <p className="dek">{n.subtitle}</p>}
           <div className="byline"><Av p={{ name: host.name }} size={40} T={T} host /><span>By {host.name}</span><i className="sep" /><span>{fmtDate(n.date)}</span><i className="sep" /><span>{n.minutes} min read</span></div>
-          <NoteArt n={n} T={T} />
-          <div className="esec"><div className="label">The big picture</div><p className="big">{n.bigPicture}</p></div>
-          {n.insights.length > 0 && <div className="esec"><div className="label">{n.insights.length} key insight{n.insights.length > 1 ? 's' : ''}</div>
-            {n.insights.map((x, i) => <div key={i} className="ins"><span className="n">{i + 1}</span><p><b>{x.lead}</b> {x.text}</p></div>)}</div>}
-          {n.takeaway && <div className="take"><div className="label">The takeaway</div><p>{n.takeaway}</p></div>}
-          {n.watch.length > 0 && <div className="esec"><div className="label">{n.watchLabel}</div><div className="watch" style={{ marginTop: 0 }}>{n.watch.map((w, i) => <div key={i}><b>{w.label}</b><p>{w.text}</p></div>)}</div></div>}
+          {!bodyHasImage && n.image && <NoteArt n={n} />}
+          <div className="prose" dangerouslySetInnerHTML={{ __html: n.html }} />
+          <div className="ss-foot">
+            <a className="btn" href={n.url} target="_blank" rel="noopener">Read and comment on Substack <I.Arrow /></a>
+          </div>
         </article>
         <aside className="aside">
-          {n.glance.length > 0 && <div className="gl"><div className="label" style={{ borderBottom: '1px solid var(--line)', paddingBottom: 12 }}>At a glance</div>
-            {n.glance.map((g, i) => { const Ic = GLANCE_ICONS[i] || I.Idea; return <div key={i} className="row"><Ic /><div><b>{g.label}</b><p>{g.text}</p></div></div>; })}</div>}
-          {n.nutrition && <div className="nut"><div className="hd">THE NUTRITION GUIDE</div>
-            <div className="row"><I.Book /><div><b>Topic</b><p>{n.nutrition.topic}</p></div></div>
-            <div className="row"><I.Layers /><div><b>Key ingredients</b><p>{n.nutrition.ingredients}</p></div></div>
-            <div className="row"><I.Gauge /><div><b>Complexity</b><p className="dots">{[1, 2, 3, 4, 5].map((i) => <i key={i} className={i <= k ? 'f' : ''} />)}<span style={{ marginLeft: 8 }}>{LEVELS[k - 1]}</span></p></div></div>
-            <div className="row"><I.Clock /><div><b>Time to absorb</b><p>{n.nutrition.time}</p></div></div>
-            <div className="row"><I.Bulb /><div><b>Good for</b><p>{n.nutrition.goodFor}</p></div></div></div>}
-          {n.related.length > 0 && <div className="box"><h4>Related conversations</h4>
-            {n.related.map((id) => C[id] && <Link key={id} className="guest" href={`/conversations/${id}`}><div className="thumb" style={{ ...thumbVars(C[id], T), width: 64, aspectRatio: '1', borderRadius: 10, flex: 'none' }} /><div><b>{C[id].title}</b><small>With {names(C[id].guests, P)}</small></div></Link>)}</div>}
+          <div className="box">
+            <h4>On Substack</h4>
+            <p className="ink2" style={{ fontSize: 14, marginBottom: 14 }}>Field Notes are first published on Kris’s Substack, where you can comment and share.</p>
+            <a className="ul" href={n.url} target="_blank" rel="noopener">Open this post on Substack</a>
+          </div>
+          {more.length > 0 && <div className="box"><h4>More Field Notes</h4>
+            {more.map((x) => <Link key={x.id} className="mnote" href={`/notes/${x.id}`}><b>{x.title}</b><small>{fmtDate(x.date)} · {x.minutes} min read</small></Link>)}</div>}
           <NewsletterBox />
         </aside>
       </div>

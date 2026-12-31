@@ -13,10 +13,15 @@ export default defineConfig({
   dataset,
   schema: {
     types: schemaTypes,
-    templates: (t) => t.filter(({ schemaType }) => schemaType !== 'siteSettings'),
+    templates: (t) => t.filter(({ schemaType }) => schemaType !== 'siteSettings' && schemaType !== 'substackPost'),
   },
   document: {
-    actions: (prev, ctx) => (ctx.schemaType === 'siteSettings' ? prev.filter(({ action }) => action !== 'duplicate' && action !== 'delete') : prev),
+    actions: (prev, ctx) => {
+      if (ctx.schemaType === 'siteSettings') return prev.filter(({ action }) => action !== 'duplicate' && action !== 'delete');
+      // Substack copies are managed by the site; no publishing, duplicating or deleting by hand.
+      if (ctx.schemaType === 'substackPost') return [];
+      return prev;
+    },
   },
   plugins: [structureTool({ structure }), visionTool({ defaultApiVersion: apiVersion })],
 });

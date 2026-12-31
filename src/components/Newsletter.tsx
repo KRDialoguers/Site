@@ -1,9 +1,7 @@
-'use client';
-import { useState } from 'react';
+import { SUBSTACK_URL } from '@/lib/substack-config';
 
-// Placeholder sign-up. Wire `action` to the newsletter tool once chosen (e.g. Buttondown, Beehiiv, Substack).
+// Sign-up goes to Kris's Substack: the email is passed along and Substack confirms the subscription in a new tab.
 export default function Newsletter({ title = 'Get the next conversation in your inbox.', id }: { title?: string; id?: string }) {
-  const [done, setDone] = useState(false);
   return (
     <div className="band" id={id}>
       <div>
@@ -12,11 +10,11 @@ export default function Newsletter({ title = 'Get the next conversation in your 
         <p className="ink2" style={{ marginTop: 12 }}>New conversations, short essays and what to watch next. Roughly twice a month.</p>
       </div>
       <div>
-        <form className="nl" onSubmit={(e) => { e.preventDefault(); setDone(true); (e.target as HTMLFormElement).reset(); }}>
-          <input type="email" required placeholder="you@example.com" aria-label="Email address" />
+        <form className="nl" action={`${SUBSTACK_URL}/subscribe`} method="get" target="_blank">
+          <input type="email" name="email" required placeholder="you@example.com" aria-label="Email address" />
           <button className="btn" type="submit">Subscribe</button>
         </form>
-        <p className="ok" aria-live="polite">{done ? 'Thanks — you’re on the list.' : ''}</p>
+        <p className="ok">Free. Delivered by Substack.</p>
       </div>
     </div>
   );

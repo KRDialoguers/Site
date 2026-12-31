@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Figtree, Libre_Caslon_Display, Libre_Caslon_Text } from 'next/font/google';
 import { getContent } from '@/lib/content';
+import { getNotes } from '@/lib/substack';
 import Header, { type SearchItem } from '@/components/Header';
 import '../globals.css';
 
@@ -22,7 +23,7 @@ export async function generateMetadata(): Promise<Metadata> {
 const NAV = [['/', 'Map'], ['/conversations', 'Conversations'], ['/themes', 'Themes'], ['/people', 'People'], ['/notes', 'Field Notes'], ['/about', 'About']] as const;
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const c = await getContent();
+  const [c, notes] = await Promise.all([getContent(), getNotes()]);
   const T = Object.fromEntries(c.themes.map((t) => [t.id, t]));
   const P = Object.fromEntries(c.people.map((p) => [p.id, p]));
   const search: SearchItem[] = [
@@ -30,7 +31,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       text: [x.title, x.dek, ...x.tags, ...x.guests.map((g) => P[g]?.name), ...x.themes.map((t) => T[t]?.name)].join(' ') })),
     ...c.people.map((p) => ({ k: 'Person', href: `/people/${p.id}`, label: p.name, color: T[p.themes[0]]?.color ?? '#888', text: [p.name, p.role, p.city, p.region, p.field].join(' ') })),
     ...c.themes.map((t) => ({ k: 'Theme', href: `/themes/${t.id}`, label: t.name, color: t.color, text: [t.name, t.tagline, ...t.subtopics].join(' ') })),
-    ...c.notes.map((n) => ({ k: 'Field Note', href: `/notes/${n.id}`, label: `${n.title} ${n.subtitle ?? ''}`.trim(), color: T[n.theme]?.color ?? '#888', text: [n.title, n.subtitle, n.dek].join(' ') })),
+    ...notes.map((n) => ({ k: 'Field Note', href: `/notes/${n.id}`, label: n.title, color: '#BF6248', text: [n.title, n.subtitle].join(' ') })),
   ];
   return (
     <html lang="en" className={`${caslon.variable} ${caslonDisplay.variable} ${figtree.variable}`}>
