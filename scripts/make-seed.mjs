@@ -26,11 +26,6 @@ seed.conversations.forEach((c) => docs.push({
   chapters: keyed(c.chapters, 'ch'),
   transcript: keyed(c.transcript.map((l) => ({ time: l.time, text: l.text, ...(l.speaker ? { speaker: ref('person', l.speaker) } : {}) })), 'tl'),
 }));
-seed.notes.forEach((n) => docs.push({
-  _id: `fieldNote.${n.id}`, _type: 'fieldNote', title: n.title, subtitle: n.subtitle || undefined, slug: slug(n.id), kicker: n.kicker, dek: n.dek, date: n.date,
-  minutes: n.minutes, theme: ref('theme', n.theme), glance: keyed(n.glance, 'g'), nutrition: n.nutrition, bigPicture: n.bigPicture,
-  insights: keyed(n.insights, 'i'), takeaway: n.takeaway, watchLabel: n.watchLabel, watch: keyed(n.watch, 'w'), related: refs('conversation', n.related),
-}));
 const s = seed.settings;
 docs.push({ _id: 'siteSettings', _type: 'siteSettings', tagline: s.tagline, intro: s.intro, featured: s.featured ? ref('conversation', s.featured) : undefined,
   hostName: s.host.name, hostRole: s.host.role, hostLocation: s.host.location, contactEmail: s.contactEmail });

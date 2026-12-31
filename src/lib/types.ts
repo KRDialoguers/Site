@@ -48,23 +48,16 @@ export type Conversation = {
   transcript: { time: string; speaker: string | null; text: string }[]; // speaker null = host
 };
 
+// A Field Note is a post from Kris's Substack (see src/lib/substack.ts).
 export type Note = {
-  id: string;
-  kicker: string;
+  id: string; // the Substack post slug
   title: string;
   subtitle: string | null;
-  dek: string;
-  date: string;
+  date: string; // YYYY-MM-DD
   minutes: number;
-  theme: string;
-  glance: { label: string; text: string }[];
-  nutrition: { topic: string; ingredients: string; complexity: number; time: string; goodFor: string };
-  bigPicture: string;
-  insights: { lead: string; text: string }[];
-  takeaway: string;
-  watchLabel: string;
-  watch: { label: string; text: string }[];
-  related: string[];
+  url: string; // the original post on Substack
+  image: string | null; // cover image
+  html: string; // cleaned post body
 };
 
 export type Settings = {
@@ -80,6 +73,5 @@ export type Content = {
   themes: Theme[];
   people: Person[];
   conversations: Conversation[];
-  notes: Note[];
   regions: string[];
 };

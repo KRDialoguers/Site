@@ -322,6 +322,45 @@ blockquote cite{display:block;font-style:normal;font-family:var(--sans);font-siz
 .dots i.f{background:var(--ink)}
 .nlist .crow{grid-template-columns:200px 1fr auto}
 .nlist .ehero{height:auto;aspect-ratio:16/10;border-radius:10px}
+.crow .sub{color:var(--ink2);font-size:15px;margin:4px 0 6px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ehero.cover{background:var(--paper2)}
+.essay article>.ehero.cover{height:auto;aspect-ratio:3/2}
+.ehero.cover::after{display:none}
+.ehero.cover img{width:100%;height:100%;object-fit:cover;display:block}
+.ul{text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--accent)}
+.ul:hover{color:var(--accent)}
+
+/* Field Note body (from Substack) */
+.essay .prose{margin-top:32px;font-family:var(--serif);font-size:19px;line-height:1.65;color:var(--ink);max-width:700px}
+.essay .prose>*+*{margin-top:1.1em}
+.essay .prose h2,.essay .prose h3,.essay .prose h4{font-family:var(--display);font-weight:400;line-height:1.2;margin-top:1.8em}
+.essay .prose h2{font-size:30px}
+.essay .prose h3{font-size:24px}
+.essay .prose a{text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--accent)}
+.essay .prose a:hover{color:var(--accent)}
+.essay .prose ul,.essay .prose ol{padding-left:1.3em}
+.essay .prose li+li{margin-top:.4em}
+.essay .prose hr{border:0;height:1px;background:var(--line);margin:2.2em 0}
+.essay .prose figure{margin:2em 0}
+.essay .prose figure a{text-decoration:none}
+.essay .prose img{display:block;max-width:100%;height:auto;border-radius:10px;margin:0 auto}
+.essay .prose figcaption{font-family:var(--sans);font-size:14px;line-height:1.5;color:var(--muted);margin-top:10px;text-align:center}
+.essay .prose blockquote{border-left:3px solid var(--accent);padding-left:20px;color:var(--ink2)}
+.essay .prose .pullquote{font-family:var(--display);font-size:26px;line-height:1.35;text-align:center;padding:10px 0;border:0;color:var(--ink)}
+.essay .prose .pullquote p{margin:0}
+.essay .prose .callout-block{background:var(--paper2);border-radius:var(--r);padding:22px 26px}
+.essay .prose .callout-block>*+*{margin-top:.8em}
+.essay .prose iframe{display:block;width:100%;aspect-ratio:16/9;height:auto;border:0;border-radius:10px}
+.essay .prose .button-wrapper{text-align:center}
+.essay .prose a.button{display:inline-flex;align-items:center;height:44px;padding:0 20px;border-radius:10px;background:var(--navy);color:#fff;text-decoration:none;font-family:var(--sans);font-size:15px}
+.essay .prose .footnote{font-family:var(--sans);font-size:14px;color:var(--ink2);display:flex;gap:8px}
+.essay .aside{position:sticky;top:96px;align-self:start}
+.ss-foot{margin-top:44px;padding-top:24px;border-top:1px solid var(--line)}
+.mnote{display:block;padding:12px 0;border-top:1px solid var(--line)}
+.mnote:first-of-type{border-top:0;padding-top:0}
+.mnote b{display:block;font-family:var(--serif);font-weight:400;font-size:17px;line-height:1.3}
+.mnote small{color:var(--muted);font-size:13px}
+.mnote:hover b{color:var(--accent)}
 
 /* about */
 .about{display:grid;grid-template-columns:1fr 1fr;gap:56px;padding:40px 0}
@@ -352,7 +391,7 @@ blockquote cite{display:block;font-style:normal;font-family:var(--sans);font-siz
   .nav{gap:18px;font-size:15px}
   .g4{grid-template-columns:repeat(2,1fr)} .g5{grid-template-columns:repeat(3,1fr)}
   .tcircles{grid-template-columns:repeat(3,1fr)}
-  .mapwrap,.cd,.essay{grid-template-columns:minmax(0,1fr)}
+  .mapwrap,.cd,.essay{grid-template-columns:minmax(0,1fr)} .essay .aside{position:static}
   .panel,.side{position:static}
 }
 @media (max-width:860px){

@@ -33,12 +33,6 @@ const CONTENT_QUERY = defineQuery(`{
     "questions": coalesce(questions, []),
     "chapters": coalesce(chapters[]{ time, title }, []),
     "transcript": coalesce(transcript[]{ time, "speaker": speaker->slug.current, text }, [])
-  },
-  "notes": *[_type == "fieldNote" && defined(slug.current)] | order(date desc){
-    "id": slug.current, kicker, title, subtitle, dek, date, minutes, "theme": theme->slug.current,
-    "glance": coalesce(glance[]{ label, text }, []), nutrition, bigPicture,
-    "insights": coalesce(insights[]{ lead, text }, []), takeaway, watchLabel,
-    "watch": coalesce(watch[]{ label, text }, []), "related": coalesce(related[]->slug.current, [])
   }
 }`);
 

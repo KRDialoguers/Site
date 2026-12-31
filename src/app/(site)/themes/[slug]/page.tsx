@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getContent } from '@/lib/content';
 import { byDate, indexes, tvars } from '@/lib/util';
-import { ConvCard, NoteRow, PersonCard } from '@/lib/ui';
+import { ConvCard, PersonCard } from '@/lib/ui';
 import Newsletter from '@/components/Newsletter';
 
 type Params = { params: Promise<{ slug: string }> };
@@ -21,7 +21,6 @@ export default async function ThemePage({ params }: Params) {
   if (!t) notFound();
   const convs = content.conversations.filter((c) => c.themes.includes(t.id)).sort(byDate);
   const ppl = content.people.filter((p) => p.themes.includes(t.id));
-  const notes = content.notes.filter((n) => n.theme === t.id);
   return (
     <>
       <div className="wrap">
@@ -35,7 +34,6 @@ export default async function ThemePage({ params }: Params) {
       </div>
       <section><div className="wrap"><div className="sec-head"><h2>Conversations</h2><span className="muted">{convs.length} in this theme</span></div><div className="grid g3">{convs.map((c) => <ConvCard key={c.id} c={c} P={P} T={T} />)}</div></div></section>
       <section style={{ paddingTop: 0 }}><div className="wrap"><div className="sec-head"><h2>People</h2></div><div className="grid g5">{ppl.map((p) => <PersonCard key={p.id} p={p} T={T} all={content.conversations} />)}</div></div></section>
-      {notes.length > 0 && <section style={{ paddingTop: 0 }}><div className="wrap"><div className="sec-head"><h2>Field Notes</h2></div><div className="rows nlist">{notes.map((n) => <NoteRow key={n.id} n={n} T={T} />)}</div></div></section>}
       <section style={{ paddingTop: 0 }}><div className="wrap"><Newsletter /></div></section>
     </>
   );

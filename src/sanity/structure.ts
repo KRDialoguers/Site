@@ -10,5 +10,4 @@ export const structure: StructureResolver = (S) =>
       S.documentTypeListItem('conversation').title('Conversations'),
       S.documentTypeListItem('person').title('People'),
       S.documentTypeListItem('theme').title('Themes'),
-      S.documentTypeListItem('fieldNote').title('Field Notes'),
     ]);

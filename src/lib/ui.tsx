@@ -69,16 +69,19 @@ export function PersonCard({ p, T, all }: { p: Person; T: Record<string, Theme>;
   );
 }
 
-export function NoteArt({ n, T, className = 'ehero art', style }: { n: Note; T: Record<string, Theme>; className?: string; style?: React.CSSProperties }) {
-  const t = T[n.theme];
-  return <div className={className} style={{ ...(t ? tvars(t) : {}), ...style }} />;
+// Cover image from Substack, or the site's warm gradient when a post has none.
+export function NoteArt({ n, className = 'ehero art' }: { n: Note; className?: string }) {
+  // Substack's CDN already sizes and compresses its images, so a plain <img> is fine here.
+  // eslint-disable-next-line @next/next/no-img-element
+  if (n.image) return <div className={`${className} cover`}><img src={n.image} alt="" loading="lazy" /></div>;
+  return <div className={className} style={{ '--color': '#BF6248', '--deep': '#16233A' } as React.CSSProperties} />;
 }
 
-export function NoteRow({ n, T }: { n: Note; T: Record<string, Theme> }) {
+export function NoteRow({ n }: { n: Note }) {
   return (
     <Link className="crow" href={`/notes/${n.id}`}>
-      <NoteArt n={n} T={T} />
-      <div><span className="eyebrow">{n.kicker}</span><b>{n.title} {n.subtitle}</b><small>{fmtDate(n.date)} · {n.minutes} min read</small></div>
+      <NoteArt n={n} />
+      <div><b>{n.title}</b>{n.subtitle && <p className="sub">{n.subtitle}</p>}<small>{fmtDate(n.date)} · {n.minutes} min read</small></div>
       <span className="go">Read <I.Arrow /></span>
     </Link>
   );
