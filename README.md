@@ -45,7 +45,7 @@ Wait for `✓ Ready`, then open **http://localhost:3000** in your browser. The d
 - **Conversation** — title, date, format, guests, themes, tags, questions explored; **YouTube video ID** and/or audio URL; chapters and transcript (times like `12:30`; leave speaker empty for the host).
 - **Person** — name, role, field, city, region, **map location**, themes (the **first theme decides which topic cloud** they sit in), **manual connections** to other people (drawn on the map as solid lines, in addition to dotted shared-theme lines), bio, photo (only with a signed release).
 - **Theme** — name, short name, tagline, blurb, three colours, subtopics, pull quote, and **order** (position on the map ring).
-- **Field Notes** are not in Sanity. They come from Kris's Substack RSS feed (`src/lib/substack.ts`): publish on Substack and the post appears at `/notes/<post-slug>` within about an hour. Free posts show in full; paid posts show Substack's preview. The feed holds only recent posts (about 20). Each page points search engines to the Substack post as the original.
+- **Field Notes** are written on Kris's Substack, not in Studio (`src/lib/substack.ts`). About once an hour the site reads her RSS feed, saves any new or changed post to Sanity as a read-only **Field Note (from Substack)**, and shows the saved copies. Saving matters because the feed only holds the newest ~20 posts. A daily Vercel cron (`/api/sync-substack`, see `vercel.json`) runs the same save in case nobody visits. Free posts show in full; paid posts show Substack's preview. Each page points search engines to the Substack post as the original. Needs `SANITY_API_WRITE_TOKEN` and `CRON_SECRET`; without a token, Field Notes read the feed directly.
 
 ---
 
@@ -83,7 +83,7 @@ Wait for `✓ Ready`, then open **http://localhost:3000** in your browser. The d
 In Sanity → **API → Webhooks → Create**:
 - URL: `https://<your-domain>/api/revalidate`
 - Trigger on: Create, Update, Delete
-- Filter: `_type in ["conversation","person","theme","siteSettings"]`
+- Filter: `_type in ["conversation","person","theme","siteSettings","substackPost"]`
 - HTTP method: POST, Secret: the same `SANITY_REVALIDATE_SECRET`
 
 Without the webhook, changes still appear within a few hours (the cache refreshes on its own).
