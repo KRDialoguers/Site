@@ -1,12 +1,14 @@
 import Link from 'next/link';
 import { getContent } from '@/lib/content';
+import { getNotes } from '@/lib/substack';
 import { indexes, latestAndFeatured, fmtDate, names, thumbVars } from '@/lib/util';
-import { Av } from '@/lib/ui';
+import { Av, NoteArt } from '@/lib/ui';
 import * as I from '@/lib/icons';
 import MapExplorer from '@/components/map/MapExplorer';
 
 export default async function Home() {
-  const c = await getContent();
+  const [c, notes] = await Promise.all([getContent(), getNotes()]);
+  const note = notes[0];
   const { P, T } = indexes(c);
   const { latest, featured } = latestAndFeatured(c);
   return (
@@ -18,9 +20,10 @@ export default async function Home() {
         </div>
         <MapExplorer themes={c.themes} people={c.people} conversations={c.conversations} regions={c.regions} />
       </div>
-      {latest && featured && (
+      {((latest && featured) || note) && (
         <section>
           <div className="wrap">
+            {latest && featured && (<>
             <div className="below">
               <Link className="latest card" href={`/conversations/${latest.id}`}>
                 <div className="thumb" style={thumbVars(latest, T)}>
@@ -55,6 +58,22 @@ export default async function Home() {
             <p style={{ marginTop: 22, textAlign: 'right' }}>
               <Link className="more serif" href="/conversations" style={{ display: 'inline-flex', gap: 8, alignItems: 'center' }}>All conversations <I.Arrow /></Link>
             </p>
+            </>)}
+            {note && (<>
+              <Link className="lnote card" href={`/notes/${note.id}`}>
+                <NoteArt n={note} className="lthumb art" />
+                <div className="cbody">
+                  <span className="eyebrow">Latest Field Note</span>
+                  <h3>{note.title}</h3>
+                  {note.subtitle && <p className="sub">{note.subtitle}</p>}
+                  <p className="meta">{fmtDate(note.date)} · {note.minutes} min read</p>
+                  <span className="go">Read <I.Arrow /></span>
+                </div>
+              </Link>
+              <p style={{ marginTop: 22, textAlign: 'right' }}>
+                <Link className="more serif" href="/notes" style={{ display: 'inline-flex', gap: 8, alignItems: 'center' }}>All Field Notes <I.Arrow /></Link>
+              </p>
+            </>)}
           </div>
         </section>
       )}
