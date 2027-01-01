@@ -184,14 +184,14 @@ function mountConstellation(root, opts = {}) {
       : `<b>${esc(p.name)}</b><small>${esc(p.role)} · ${esc(p.city)}</small><small style="margin-top:6px">${cnt} conversation${cnt === 1 ? '' : 's'} — click to open</small>`;
     tip.classList.add('on'); placeTip(id);
   }
-  function blurNode() { hovering = null; tip.classList.remove('on', 'pin'); lit(); }
+  function blurNode() { hovering = null; tip.classList.remove('on', 'pinned'); lit(); }
   const cleanup = [];
   const on = (el, ev, fn, o) => { el.addEventListener(ev, fn, o); cleanup.push(() => el.removeEventListener(ev, fn, o)); };
 
   Object.entries(NODES).forEach(([id, n]) => {
     if (touch) {
       // Touch: first tap opens a mini-profile popover; tapping the popover opens the profile
-      n.g.addEventListener('click', e => { if (dragging && dragging.moved) return; e.stopPropagation(); focusNode(id); tip.classList.add('pin'); tip.dataset.id = id; });
+      n.g.addEventListener('click', e => { if (dragging && dragging.moved) return; e.stopPropagation(); focusNode(id); tip.classList.add('pinned'); tip.dataset.id = id; });
     } else {
       n.g.addEventListener('mouseenter', () => focusNode(id)); n.g.addEventListener('focus', () => focusNode(id));
       n.g.addEventListener('mouseleave', blurNode); n.g.addEventListener('blur', blurNode);
